@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>咖飞狮商家后台 · 手机端安装与打开中心 (Android & iOS)</title>
+  <style>
+    :root { --primary: #2b1d14; --caramel: #b56134; --bg: #f6f3ee; --border: #e7dfd3; --muted: #78695d; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: #1f1712; padding: 20px 16px 48px; }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    .hero { background: linear-gradient(135deg, #2b1d14, #4b301f); color: #fff; border-radius: 20px; padding: 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+    .hero img { width: 68px; height: 68px; border-radius: 16px; border: 2px solid var(--caramel); background: #fff; }
+    .hero h1 { font-size: 22px; margin-bottom: 6px; }
+    .hero p { font-size: 13px; color: #f4dfca; line-height: 1.5; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; width: fit-content; }
+    .tag-and { background: #e8f5ee; color: #1f7a4c; }
+    .tag-ios { background: #ebf5ff; color: #1f6feb; }
+    h2 { font-size: 18px; color: var(--primary); }
+    .qr-box { display: flex; flex-direction: column; align-items: center; background: #faf7f2; border: 1px dashed var(--border); border-radius: 14px; padding: 14px; gap: 8px; }
+    .qr-box img { width: 176px; height: 176px; border-radius: 10px; background: #fff; padding: 6px; }
+    .url-pill { font-family: ui-monospace, monospace; font-size: 12px; background: #faf7f2; border: 1px solid var(--border); padding: 8px 10px; border-radius: 10px; word-break: break-all; color: #442b1d; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-weight: 700; font-size: 14px; border-radius: 12px; padding: 11px 16px; cursor: pointer; }
+    .btn-caramel { background: var(--caramel); color: #fff; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    ol { padding-left: 18px; font-size: 13px; color: #5d4e43; line-height: 1.75; }
+    .ip-bar { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    select { padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; background: #faf7f2; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <img src="/assets/logo.png" alt="咖飞狮 Logo" />
+      <div style="flex:1;min-width:220px">
+        <h1>咖飞狮商家后台 · 手机端 App 打开与安装中心</h1>
+        <p>支持 Android 安卓 APK 安装包与 iPhone / iPad (iOS) 桌面独立 App 模式，默认账号：<strong>admin</strong> / 密码：<strong>123456</strong></p>
+      </div>
+      <a href="/admin" class="btn btn-caramel">直接在当前浏览器打开后台</a>
+    </div>
+
+    <div class="ip-bar">
+      <div style="font-size:13px"><strong>当前电脑局域网地址：</strong><span style="color:var(--muted)">手机需与电脑连接同一个 WiFi</span></div>
+      <select id="ip-select"></select>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <span class="tag tag-and">🤖 Android 安卓手机 App</span>
+        <h2>扫码下载安装 `.apk`</h2>
+        <div class="qr-box">
+          <img id="qr-apk" alt="安卓 APK 下载二维码" />
+          <span style="font-size:12px;color:var(--muted)">手机相机 / 浏览器扫码直接下载安装</span>
+        </div>
+        <div class="url-pill" id="url-apk"></div>
+        <a id="btn-apk" class="btn btn-caramel" href="/download/kafeishi-admin.apk">立即下载 咖飞狮商家后台.apk</a>
+        <ol>
+          <li>确保手机与电脑连在同一个 WiFi（或直接用电脑文件传输把 <code>E:\kafeishi-catering\咖飞狮商家后台.apk</code> 发到手机）。</li>
+          <li>安装时若提示「允许安装未知来源应用」，点击允许即可。</li>
+          <li>打开桌面图标「咖飞狮商家后台」，默认服务器地址已自动填好，直接登录 <code>admin / 123456</code>。</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <span class="tag tag-ios">🍎 iPhone / iPad (iOS) 手机 App</span>
+        <h2>Safari 添加到主屏幕（原生全屏桌面 App）</h2>
+        <div class="qr-box">
+          <img id="qr-ios" alt="iOS 打开二维码" />
+          <span style="font-size:12px;color:var(--muted)">iPhone 相机扫码 → 在 Safari 中打开</span>
+        </div>
+        <div class="url-pill" id="url-ios"></div>
+        <a id="btn-ios" class="btn btn-primary" href="/admin">在当前设备直接打开 iOS 适配版后台</a>
+        <ol>
+          <li>用 iPhone 原生相机扫上方二维码，点提示在 <strong>Safari 浏览器</strong>打开（请勿只在微信内打开）。</li>
+          <li>点击 Safari 底部中间的 <strong>「分享 ⬆️」</strong> 图标。</li>
+          <li>向下滑选择 <strong>「添加到主屏幕」</strong> → 点击右上角「添加」，桌面即生成「咖飞狮后台」独立全屏 App 图标（已适配刘海屏安全区，无需 Mac 签名、永不过期）。</li>
+          <li>如需上架 App Store / Xcode 编译 `.ipa`，可在 Mac 上用 Xcode 打开已生成的 <code>mobile-admin-app/ios/App/App.xcworkspace</code>。</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function initPortal() {
+      const res = await fetch('/api/server-info').then((r) => r.json()).catch(() => null);
+      const ips = res?.data?.lanIps?.length ? res.data.lanIps : [location.hostname || '127.0.0.1'];
+      const port = res?.data?.port || 3880;
+      const sel = document.getElementById('ip-select');
+      sel.innerHTML = ips.map((ip) => `<option value="http://${ip}:${port}">http://${ip}:${port}</option>`).join('');
+      const updateQr = () => {
+        const base = sel.value;
+        const apkUrl = `${base}/download/kafeishi-admin.apk`;
+        const iosUrl = `${base}/admin`;
+        document.getElementById('url-apk').textContent = apkUrl;
+        document.getElementById('url-ios').textContent = iosUrl;
+        document.getElementById('btn-apk').href = apkUrl;
+        document.getElementById('btn-ios').href = iosUrl;
+        document.getElementById('qr-apk').src = `/api/qr.svg?text=${encodeURIComponent(apkUrl)}`;
+        document.getElementById('qr-ios').src = `/api/qr.svg?text=${encodeURIComponent(iosUrl)}`;
+      };
+      sel.onchange = updateQr;
+      updateQr();
+    }
+    initPortal();
+  </script>
+</body>
+</html>

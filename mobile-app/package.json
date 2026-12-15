@@ -1,0 +1,19 @@
+{
+  "name": "kafeishi-merchant-app",
+  "version": "1.0.0",
+  "description": "咖飞狮 KAFEISHI 商家后台手机端 Android App",
+  "scripts": {
+    "sync:web": "node sync-web.mjs",
+    "cap:sync": "node sync-web.mjs && npx cap sync android",
+    "build:apk": "node build-apk.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/ios": "^6.2.0",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}

@@ -1,0 +1,214 @@
+@use '@/styles/variables.scss' as *;
+
+.page {
+  min-height: 100vh;
+  background: $color-bg-page;
+  padding-bottom: 40rpx;
+}
+
+.tabs {
+  display: flex;
+  background: #fff;
+  padding: 0 16rpx;
+  border-bottom: 1rpx solid $color-divider;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: 22rpx 0;
+  font-size: 25rpx;
+  color: $color-text-secondary;
+  border-bottom: 4rpx solid transparent;
+}
+
+.tabActive {
+  color: $color-primary;
+  font-weight: 700;
+  border-bottom-color: $color-caramel;
+}
+
+.list {
+  padding: 20rpx 24rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.empty {
+  padding: 120rpx 40rpx;
+  text-align: center;
+}
+
+.emptyIcon {
+  display: block;
+  font-size: 72rpx;
+}
+
+.emptyText {
+  display: block;
+  margin-top: 16rpx;
+  color: $color-text-tertiary;
+  font-size: 26rpx;
+}
+
+.goBtn {
+  margin: 28rpx auto 0;
+  width: 280rpx;
+  height: 76rpx;
+  border-radius: 999rpx;
+  background: $color-primary;
+  color: #fff;
+  font-size: 26rpx;
+  font-weight: 600;
+  @include flex-center;
+}
+
+.card {
+  background: #fff;
+  border-radius: $radius-lg;
+  padding: 22rpx;
+  box-shadow: $shadow-card;
+}
+
+.cardHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-bottom: 16rpx;
+  border-bottom: 1rpx solid $color-divider;
+}
+
+.store {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 700;
+  color: $color-primary;
+}
+
+.meta {
+  display: block;
+  font-size: 21rpx;
+  color: $color-caramel;
+  margin-top: 4rpx;
+  font-weight: 600;
+}
+
+.status {
+  font-size: 23rpx;
+  font-weight: 700;
+  color: $color-caramel;
+}
+
+.itemsBox {
+  padding: 14rpx 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.itemRow {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.itemImg {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 12rpx;
+  background: $color-cream;
+}
+
+.itemInfo {
+  flex: 1;
+}
+
+.itemName {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.itemSpec {
+  display: block;
+  font-size: 20rpx;
+  color: $color-text-tertiary;
+  margin-top: 4rpx;
+}
+
+.itemRight {
+  text-align: right;
+}
+
+.itemPrice {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.itemQty {
+  display: block;
+  font-size: 20rpx;
+  color: $color-text-tertiary;
+}
+
+.totalRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 12rpx;
+  border-top: 1rpx solid $color-divider;
+}
+
+.timeText {
+  font-size: 20rpx;
+  color: $color-text-tertiary;
+}
+
+.payText {
+  font-size: 24rpx;
+  color: $color-text-secondary;
+}
+
+.payAmt {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: $color-price;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14rpx;
+  margin-top: 18rpx;
+}
+
+.btnGhost,
+.btnPrimary {
+  padding: 10rpx 24rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+.btnGhost {
+  border: 1rpx solid $color-border;
+  color: $color-text-secondary;
+  background: $color-cream;
+}
+
+.btnPrimary {
+  background: $color-primary;
+  color: #fff;
+}
+
+@media (min-width: 640px) {
+  .page {
+    max-width: 860px;
+    margin: 0 auto;
+  }
+}

@@ -1,0 +1,136 @@
+@use '@/styles/variables.scss' as *;
+
+.mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(26, 17, 11, 0.6);
+  z-index: 1000;
+  @include flex-center;
+  padding: 40rpx;
+}
+
+.paper {
+  width: 100%;
+  max-width: 600rpx;
+  background: #fffdf9;
+  border-radius: 20rpx;
+  padding: 28rpx;
+  box-shadow: $shadow-popup;
+  border: 2rpx dashed $color-border;
+}
+
+.topTag {
+  text-align: center;
+  font-size: 22rpx;
+  color: $color-success;
+  background: rgba(47, 125, 77, 0.1);
+  padding: 8rpx 16rpx;
+  border-radius: 999rpx;
+  font-weight: 600;
+  margin-bottom: 20rpx;
+}
+
+.brandRow {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.logo {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+}
+
+.brand {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: $color-primary;
+}
+
+.store {
+  display: block;
+  font-size: 22rpx;
+  color: $color-text-secondary;
+}
+
+.pickupBox {
+  margin-top: 20rpx;
+  background: $color-cream;
+  border-radius: 14rpx;
+  padding: 18rpx;
+  text-align: center;
+}
+
+.pickupLabel {
+  display: block;
+  font-size: 22rpx;
+  color: $color-text-tertiary;
+}
+
+.pickupCode {
+  display: block;
+  font-size: 56rpx;
+  font-weight: 800;
+  color: $color-primary;
+  letter-spacing: 4rpx;
+  line-height: 1.2;
+}
+
+.modeText {
+  display: block;
+  font-size: 24rpx;
+  color: $color-caramel;
+  font-weight: 600;
+  margin-top: 6rpx;
+}
+
+.dash {
+  border-top: 2rpx dashed $color-border;
+  margin: 20rpx 0;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.itemLine {
+  font-size: 24rpx;
+  color: $color-text-primary;
+  font-family: monospace;
+}
+
+.remark {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  color: $color-caramel;
+}
+
+.metaLine {
+  display: flex;
+  justify-content: space-between;
+  font-size: 22rpx;
+  color: $color-text-secondary;
+  margin-bottom: 8rpx;
+}
+
+.total {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: $color-price;
+}
+
+.closeBtn {
+  margin-top: 24rpx;
+  height: 78rpx;
+  border-radius: 999rpx;
+  background: $color-primary;
+  color: #fff;
+  font-size: 26rpx;
+  font-weight: 600;
+  @include flex-center;
+}

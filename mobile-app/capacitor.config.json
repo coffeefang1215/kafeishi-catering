@@ -1,0 +1,12 @@
+{
+  "appId": "com.kafeishi.admin",
+  "appName": "咖飞狮商家后台",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

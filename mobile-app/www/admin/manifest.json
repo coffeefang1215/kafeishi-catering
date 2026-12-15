@@ -1,0 +1,16 @@
+{
+  "name": "咖飞狮餐饮管理后台",
+  "short_name": "咖飞狮后台",
+  "start_url": "/admin",
+  "display": "standalone",
+  "background_color": "#f6f3ee",
+  "theme_color": "#2b1d14",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/assets/logo.png",
+      "sizes": "256x256",
+      "type": "image/png"
+    }
+  ]
+}

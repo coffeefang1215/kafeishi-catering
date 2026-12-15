@@ -1,0 +1,546 @@
+@use '@/styles/variables.scss' as *;
+
+.page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: $color-bg-page;
+}
+
+.header {
+  background: #fff;
+  padding: 16rpx 24rpx 18rpx;
+  border-bottom: 1rpx solid $color-divider;
+}
+
+.storeRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.storeInfo {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  flex: 1;
+  min-width: 0;
+}
+
+.miniLogo {
+  width: 58rpx;
+  height: 58rpx;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.storeName {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 700;
+  color: $color-primary;
+  @include text-ellipsis;
+}
+
+.storeNotice {
+  display: block;
+  font-size: 20rpx;
+  color: $color-caramel;
+  @include text-ellipsis;
+}
+
+.modeSwitch {
+  display: flex;
+  background: $color-cream;
+  border-radius: 999rpx;
+  padding: 4rpx;
+  border: 1rpx solid $color-border;
+  flex-shrink: 0;
+}
+
+.modeTab {
+  padding: 8rpx 18rpx;
+  font-size: 22rpx;
+  color: $color-text-secondary;
+  border-radius: 999rpx;
+}
+
+.modeActive {
+  background: $color-primary;
+  color: #fff;
+  font-weight: 600;
+}
+
+.toolRow {
+  margin-top: 14rpx;
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.searchBar {
+  flex: 1;
+  background: $color-bg-page;
+  border-radius: 999rpx;
+  padding: 12rpx 22rpx;
+  font-size: 22rpx;
+  color: $color-text-tertiary;
+}
+
+.tableBtn {
+  background: $color-latte;
+  color: $color-primary;
+  padding: 12rpx 20rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+.topCatScroll {
+  background: #fff;
+  border-bottom: 1rpx solid $color-divider;
+  white-space: nowrap;
+}
+
+.topCatRow {
+  display: inline-flex;
+  gap: 14rpx;
+  padding: 14rpx 22rpx;
+}
+
+.topCatPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 10rpx 22rpx;
+  border-radius: 999rpx;
+  background: $color-cream;
+  color: $color-text-secondary;
+  font-size: 23rpx;
+  font-weight: 600;
+}
+
+.topCatActive {
+  background: $color-primary;
+  color: #fff;
+}
+
+.topBadge {
+  background: $color-caramel;
+  color: #fff;
+  font-size: 18rpx;
+  padding: 0 8rpx;
+  border-radius: 999rpx;
+}
+
+.menuBody {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  padding-bottom: 124rpx;
+}
+
+.leftNav {
+  width: 176rpx;
+  height: 100%;
+  background: #f2ece3;
+}
+
+.catItem {
+  position: relative;
+  padding: 26rpx 12rpx;
+  text-align: center;
+  color: $color-text-secondary;
+  border-left: 6rpx solid transparent;
+}
+
+.catActive {
+  background: #fff;
+  color: $color-primary;
+  font-weight: 700;
+  border-left-color: $color-caramel;
+}
+
+.catBadge {
+  position: absolute;
+  right: 12rpx;
+  top: 12rpx;
+  min-width: 32rpx;
+  height: 32rpx;
+  border-radius: 999rpx;
+  background: $color-caramel;
+  color: #fff;
+  font-size: 18rpx;
+  @include flex-center;
+  padding: 0 6rpx;
+}
+
+.catIcon {
+  display: block;
+  font-size: 30rpx;
+}
+
+.catName {
+  display: block;
+  font-size: 23rpx;
+  margin-top: 6rpx;
+}
+
+.rightList {
+  flex: 1;
+  height: 100%;
+  background: #fff;
+  padding: 18rpx 20rpx;
+}
+
+.catHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.catTitle {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: $color-primary;
+}
+
+.catCount {
+  font-size: 20rpx;
+  color: $color-text-tertiary;
+}
+
+.goodsRow {
+  display: flex;
+  gap: 16rpx;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid $color-divider;
+}
+
+.goodsImg {
+  width: 156rpx;
+  height: 156rpx;
+  border-radius: $radius-md;
+  background: $color-cream;
+  flex-shrink: 0;
+}
+
+.goodsMeta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.nameRow {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.goodsName {
+  font-size: 27rpx;
+  font-weight: 700;
+  color: $color-text-primary;
+  @include text-ellipsis;
+}
+
+.exTag {
+  font-size: 18rpx;
+  background: $color-primary;
+  color: #f6d0a7;
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
+  flex-shrink: 0;
+}
+
+.goodsSale {
+  display: block;
+  font-size: 20rpx;
+  color: $color-text-secondary;
+  margin-top: 6rpx;
+  @include text-ellipsis;
+}
+
+.goodsStock {
+  display: block;
+  font-size: 20rpx;
+  color: $color-text-tertiary;
+  margin-top: 4rpx;
+}
+
+.priceAction {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: 10rpx;
+}
+
+.memPriceRow {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.price {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: $color-price;
+}
+
+.memTag {
+  font-size: 18rpx;
+  background: $color-latte;
+  color: $color-caramel;
+  padding: 2rpx 8rpx;
+  border-radius: 6rpx;
+}
+
+.origPrice {
+  font-size: 20rpx;
+  color: $color-text-tertiary;
+  text-decoration: line-through;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.minusBtn,
+.plusBtn {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  @include flex-center;
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.minusBtn {
+  border: 2rpx solid $color-primary;
+  color: $color-primary;
+  background: #fff;
+}
+
+.plusBtn {
+  background: $color-primary;
+  color: #fff;
+}
+
+.qtyText {
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.specBtnWrap {
+  position: relative;
+}
+
+.specBtn {
+  background: $color-primary;
+  color: #fff;
+  font-size: 22rpx;
+  font-weight: 600;
+  padding: 10rpx 20rpx;
+  border-radius: 999rpx;
+}
+
+.specBadge {
+  position: absolute;
+  right: -8rpx;
+  top: -12rpx;
+  min-width: 30rpx;
+  height: 30rpx;
+  border-radius: 999rpx;
+  background: $color-caramel;
+  color: #fff;
+  font-size: 18rpx;
+  @include flex-center;
+  padding: 0 6rpx;
+}
+
+.cartBar {
+  position: fixed;
+  left: 24rpx;
+  right: 24rpx;
+  bottom: 20rpx;
+  height: 100rpx;
+  border-radius: 999rpx;
+  background: #2b1d14;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12rpx 0 24rpx;
+  box-shadow: $shadow-popup;
+  z-index: 90;
+}
+
+.cartLeft {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  flex: 1;
+}
+
+.bagIcon {
+  position: relative;
+  width: 66rpx;
+  height: 66rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  @include flex-center;
+  font-size: 32rpx;
+}
+
+.bagBadge {
+  position: absolute;
+  right: -6rpx;
+  top: -6rpx;
+  min-width: 32rpx;
+  height: 32rpx;
+  border-radius: 999rpx;
+  background: $color-caramel;
+  color: #fff;
+  font-size: 18rpx;
+  @include flex-center;
+  padding: 0 6rpx;
+}
+
+.totalMoney {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 700;
+}
+
+.feeHint {
+  display: block;
+  font-size: 18rpx;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.checkoutBtn {
+  height: 76rpx;
+  padding: 0 30rpx;
+  border-radius: 999rpx;
+  background: $color-caramel;
+  color: #fff;
+  font-size: 26rpx;
+  font-weight: 700;
+  @include flex-center;
+}
+
+.checkoutDisabled {
+  background: rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.drawerMask {
+  position: fixed;
+  inset: 0;
+  background: rgba(26, 17, 11, 0.5);
+  z-index: 80;
+  display: flex;
+  align-items: flex-end;
+}
+
+.drawer {
+  width: 100%;
+  background: #fff;
+  border-radius: 28rpx 28rpx 0 0;
+  padding: 28rpx 28rpx 140rpx;
+  max-height: 65vh;
+  overflow-y: auto;
+}
+
+.drawerHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 18rpx;
+  border-bottom: 1rpx solid $color-divider;
+}
+
+.drawerTitle {
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.clearBtn {
+  font-size: 22rpx;
+  color: $color-text-tertiary;
+}
+
+.emptyCart {
+  padding: 48rpx 0;
+  text-align: center;
+  color: $color-text-tertiary;
+  font-size: 24rpx;
+}
+
+.drawerItem {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid $color-divider;
+}
+
+.drawerImg {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 12rpx;
+}
+
+.drawerMeta {
+  flex: 1;
+}
+
+.drawerName {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.drawerSpec {
+  display: block;
+  font-size: 20rpx;
+  color: $color-text-tertiary;
+  margin-top: 4rpx;
+}
+
+.drawerPrice {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 700;
+  color: $color-price;
+  margin-top: 6rpx;
+}
+
+@media (min-width: 640px) {
+  .page {
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+
+  .cartBar {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .drawerMask {
+    align-items: center;
+    justify-content: center;
+  }
+
+  .drawer {
+    max-width: 620px;
+    border-radius: 20px;
+    padding-bottom: 28px;
+  }
+}

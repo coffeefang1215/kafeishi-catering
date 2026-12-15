@@ -1,0 +1,240 @@
+@use '@/styles/variables.scss' as *;
+
+.page {
+  min-height: 100vh;
+  background: $color-bg-page;
+  padding: 20rpx 24rpx 140rpx;
+}
+
+.card {
+  background: #fff;
+  border-radius: $radius-lg;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+  box-shadow: $shadow-card;
+}
+
+.heroCard {
+  background: linear-gradient(135deg, #2b1d14 0%, #4b2f1e 100%);
+  color: #fff;
+  border-radius: $radius-lg;
+  padding: 28rpx 24rpx;
+  margin-bottom: 20rpx;
+  box-shadow: $shadow-card;
+}
+
+.title {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: $color-primary;
+  margin-bottom: 14rpx;
+}
+
+.heroTitle {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #fff;
+}
+
+.heroSub {
+  display: block;
+  font-size: 22rpx;
+  color: rgba(255, 245, 236, 0.8);
+  margin-top: 6rpx;
+}
+
+.rowBetween {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.subText {
+  font-size: 22rpx;
+  color: $color-text-tertiary;
+}
+
+.bodyText {
+  font-size: 25rpx;
+  color: $color-text-secondary;
+  line-height: 1.6;
+}
+
+.price {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: $color-price;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 20rpx;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  background: $color-latte;
+  color: $color-caramel;
+  font-weight: 600;
+}
+
+.badgeOk {
+  display: inline-block;
+  font-size: 20rpx;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  background: rgba(47, 125, 77, 0.14);
+  color: $color-success;
+  font-weight: 600;
+}
+
+.btnPrimary {
+  height: 82rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, $color-primary, #472e1f);
+  color: #fff;
+  font-size: 27rpx;
+  font-weight: 700;
+  @include flex-center;
+  padding: 0 28rpx;
+}
+
+.btnCaramel {
+  height: 76rpx;
+  border-radius: 999rpx;
+  background: $color-caramel;
+  color: #fff;
+  font-size: 26rpx;
+  font-weight: 700;
+  @include flex-center;
+  padding: 0 28rpx;
+}
+
+.btnGhost {
+  height: 68rpx;
+  border-radius: 999rpx;
+  background: $color-cream;
+  border: 1rpx solid $color-border;
+  color: $color-text-primary;
+  font-size: 24rpx;
+  font-weight: 600;
+  @include flex-center;
+  padding: 0 24rpx;
+}
+
+.btnSm {
+  padding: 8rpx 20rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  background: $color-primary;
+  color: #fff;
+}
+
+.btnSmGhost {
+  padding: 8rpx 20rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  background: $color-cream;
+  border: 1rpx solid $color-border;
+  color: $color-text-secondary;
+}
+
+.input {
+  width: 100%;
+  height: 76rpx;
+  background: $color-cream;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-md;
+  padding: 0 20rpx;
+  font-size: 26rpx;
+  color: $color-text-primary;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 150rpx;
+  background: $color-cream;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-md;
+  padding: 16rpx 20rpx;
+  font-size: 25rpx;
+}
+
+.tabs {
+  display: flex;
+  background: #fff;
+  border-radius: $radius-md;
+  padding: 6rpx;
+  margin-bottom: 20rpx;
+  box-shadow: $shadow-card;
+}
+
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: 14rpx 8rpx;
+  font-size: 24rpx;
+  color: $color-text-secondary;
+  border-radius: $radius-sm;
+}
+
+.tabActive {
+  background: $color-primary;
+  color: #fff;
+  font-weight: 700;
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16rpx;
+}
+
+.grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14rpx;
+}
+
+.divider {
+  border-top: 1rpx solid $color-divider;
+  margin: 18rpx 0;
+}
+
+.fixedBar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #fff;
+  padding: 18rpx 28rpx 28rpx;
+  box-shadow: $shadow-float;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  z-index: 50;
+}
+
+@media (min-width: 640px) {
+  .page {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 24px 28px 110px;
+  }
+
+  .fixedBar {
+    max-width: 820px;
+    margin: 0 auto;
+    border-radius: 18px 18px 0 0;
+  }
+}

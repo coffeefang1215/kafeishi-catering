@@ -1,0 +1,11 @@
+node_modules/
+.swc/
+.DS_Store
+Thumbs.db
+*.log
+.gradle/
+build/
+backend/server/data/db.json
+backend/server/uploads/*
+!backend/server/data/.gitkeep
+!backend/server/uploads/.gitkeep

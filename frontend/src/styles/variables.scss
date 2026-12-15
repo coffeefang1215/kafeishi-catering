@@ -1,0 +1,58 @@
+@forward './theme.scss';
+@use './theme.scss' as *;
+
+$screen-width: 750rpx;
+$page-padding: 28rpx;
+$max-content-width: 694rpx;
+
+$spacing-xs: 8rpx;
+$spacing-sm: 16rpx;
+$spacing-md: 24rpx;
+$spacing-lg: 32rpx;
+$spacing-xl: 48rpx;
+
+$radius-xs: 6rpx;
+$radius-sm: 10rpx;
+$radius-md: 16rpx;
+$radius-lg: 22rpx;
+$radius-xl: 28rpx;
+$radius-button: 999rpx;
+$radius-round: 999rpx;
+
+$shadow-card: 0 4rpx 16rpx rgba(31, 23, 18, 0.05);
+$shadow-float: 0 -4rpx 20rpx rgba(31, 23, 18, 0.08);
+$shadow-popup: 0 12rpx 32rpx rgba(31, 23, 18, 0.16);
+
+$font-size-xs: 22rpx;
+$font-size-sm: 24rpx;
+$font-size-md: 28rpx;
+$font-size-lg: 32rpx;
+$font-size-xl: 36rpx;
+$font-size-xxl: 42rpx;
+
+@mixin text-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin button-reset {
+  padding: 0;
+  margin: 0;
+  line-height: normal;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: none;
+  &::after {
+    border: none;
+  }
+}

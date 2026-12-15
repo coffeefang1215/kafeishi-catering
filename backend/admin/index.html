@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="咖飞狮后台" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="theme-color" content="#2b1d14" />
+  <link rel="manifest" href="/admin/manifest.json" />
+  <link rel="apple-touch-icon" href="/assets/logo.png" />
+  <title>咖飞狮 KAFEISHI · 餐饮商家管理端</title>
+  <link rel="stylesheet" href="/admin/style.css" />
+</head>
+<body>
+  <div id="login-screen" class="login-wrap">
+    <div class="login-card">
+      <img src="/assets/logo.png" class="login-logo" alt="咖飞狮 Logo" />
+      <h1>咖飞狮商家管理 App</h1>
+      <p class="login-sub">KAFEISHI CATERING SAAS · 手机端 & 电脑端自适应后台</p>
+      <div class="form-group">
+        <label>管理员账号</label>
+        <input id="login-user" type="text" value="admin" placeholder="请输入账号" />
+      </div>
+      <div class="form-group">
+        <label>登录密码</label>
+        <input id="login-pass" type="password" value="123456" placeholder="请输入密码" />
+      </div>
+      <div id="login-server-wrap" class="form-group hidden">
+        <label>电脑后台服务器地址（同 WiFi 局域网）</label>
+        <div style="display:flex;gap:8px">
+          <input id="login-server-url" type="url" value="http://192.168.110.80:3880" placeholder="http://192.168.110.80:3880" />
+          <button id="login-server-test" type="button" class="btn-ghost" style="white-space:nowrap">测试连接</button>
+        </div>
+      </div>
+      <button id="login-btn" class="btn-primary full">登录商家后台</button>
+      <p class="login-tip">默认演示账号：admin / 密码：123456</p>
+      <div class="web-only" style="margin-top:12px">
+        <a href="/app" style="font-size:13px;color:#b56134;font-weight:600;text-decoration:none">📱 手机端打开 / 下载 Android & iOS App →</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-shell" class="shell hidden">
+    <div id="drawer-mask" class="drawer-mask hidden"></div>
+
+    <aside id="sidebar" class="sidebar">
+      <div class="brand-box">
+        <img src="/assets/logo.png" class="brand-logo" alt="咖飞狮" />
+        <div style="flex:1">
+          <div class="brand-title">咖飞狮后台</div>
+          <div class="brand-en">KAFEISHI SAAS</div>
+        </div>
+        <button id="drawer-close" class="mobile-only btn-ghost" style="padding:4px 10px;background:rgba(255,255,255,0.12);color:#fff;border:none">✕</button>
+      </div>
+      <nav id="nav-menu" class="nav-menu"></nav>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-toggle" class="mobile-only menu-burger">☰</button>
+          <h2 id="page-title">经营总览</h2>
+          <span class="live-pill desktop-only">● 小程序实时联动中 (3880)</span>
+        </div>
+        <div class="topbar-right">
+          <button id="server-btn" class="btn-ghost">⚙</button>
+          <button id="refresh-btn" class="btn-ghost">同步</button>
+          <button id="reset-btn" class="btn-ghost desktop-only">重置数据</button>
+          <button id="logout-btn" class="btn-ghost">退出</button>
+        </div>
+      </header>
+
+      <section id="view-container" class="view-container"></section>
+    </main>
+
+    <!-- 手机端 App 底部导航栏 -->
+    <nav id="mobile-tabbar" class="mobile-tabbar mobile-only"></nav>
+  </div>
+
+  <!-- 80mm 云打印小票预览弹窗 -->
+  <div id="ticket-modal" class="modal-mask hidden">
+    <div class="ticket-paper">
+      <div class="ticket-badge">80mm 云打印小票实时预览</div>
+      <div class="ticket-head">
+        <img src="/assets/logo.png" class="ticket-logo" />
+        <div>
+          <strong id="tk-brand">咖飞狮 KAFEISHI</strong>
+          <div id="tk-store" class="muted"></div>
+        </div>
+      </div>
+      <div class="ticket-pickup">
+        <div class="muted">取餐号 / 出单号</div>
+        <div id="tk-code" class="pickup-num"></div>
+        <div id="tk-mode" class="caramel"></div>
+      </div>
+      <div class="dash"></div>
+      <div id="tk-items" class="tk-items"></div>
+      <div id="tk-remark" class="tk-remark"></div>
+      <div class="dash"></div>
+      <div class="tk-meta"><span>订单编号</span><span id="tk-orderno"></span></div>
+      <div class="tk-meta"><span>支付方式</span><span id="tk-pay"></span></div>
+      <div class="tk-meta"><span>实付金额</span><strong id="tk-total" class="price"></strong></div>
+      <div class="tk-meta"><span>打印设备</span><span id="tk-printer"></span></div>
+      <div class="tk-meta"><span>出单时间</span><span id="tk-time"></span></div>
+      <button id="tk-close" class="btn-primary full" style="margin-top:16px">关闭预览</button>
+    </div>
+  </div>
+
+  <!-- 菜品上新 / 详情编辑 / 图片上传 / 属性规则 / 加料设置 弹窗 -->
+  <div id="goods-modal" class="modal-mask hidden">
+    <div class="editor-modal">
+      <div class="editor-header">
+        <h3 id="gm-title">编辑菜品与详情</h3>
+        <button id="gm-close" class="btn-ghost">关闭</button>
+      </div>
+      <div id="gm-body" class="editor-body"></div>
+      <div class="editor-footer">
+        <button id="gm-cancel" class="btn-ghost">取消</button>
+        <button id="gm-save" class="btn-caramel">保存菜品并同步小程序</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 服务器连接配置弹窗（手机 App 连电脑后台） -->
+  <div id="server-modal" class="modal-mask hidden">
+    <div class="editor-modal" style="max-width:460px">
+      <div class="editor-header">
+        <h3>⚙ 后台服务器连接设置</h3>
+        <button id="sm-close" class="btn-ghost">关闭</button>
+      </div>
+      <div class="editor-body">
+        <div class="field">
+          <label>电脑后台地址（手机需与电脑在同一 WiFi，默认为本机局域网地址）</label>
+          <input id="sm-url" type="url" placeholder="http://192.168.110.80:3880" />
+        </div>
+        <p class="muted" style="margin-top:8px">若电脑重新连接 WiFi 导致 IP 变化，可在此修改地址并点击保存同步。</p>
+      </div>
+      <div class="editor-footer">
+        <button id="sm-test" class="btn-ghost">测试连接</button>
+        <button id="sm-save" class="btn-caramel">保存并重连</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/admin/app.js"></script>
+</body>
+</html>
