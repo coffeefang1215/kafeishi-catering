@@ -2,10 +2,78 @@ const http = require('http');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const crypto = require('crypto');
 const QRCode = require('qrcode');
 const { createSeedDb } = require('./seedData');
+const { getWechatPayConfig, createJsapiPrepay, decryptNotifyResource, code2Session } = require('./wechatPay');
+
+function loadEnvFile() {
+  const candidates = [path.join(__dirname, '.env'), path.resolve(__dirname, '..', '.env')];
+  for (const fp of candidates) {
+    if (!fs.existsSync(fp)) continue;
+    const lines = fs.readFileSync(fp, 'utf8').split(/\r?\n/);
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) continue;
+      const idx = trimmed.indexOf('=');
+      if (idx === -1) continue;
+      const key = trimmed.slice(0, idx).trim();
+      let val = trimmed.slice(idx + 1).trim();
+      if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+        val = val.slice(1, -1);
+      }
+      if (key && process.env[key] === undefined) {
+        process.env[key] = val;
+      }
+    }
+  }
+}
+loadEnvFile();
 
 const PORT = Number(process.env.PORT || 3880);
+const NODE_ENV = process.env.NODE_ENV || 'development';
+const ADMIN_USERNAME = process.env.ADMIN_USERNAME || 'admin';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '123456';
+const AUTH_SECRET = process.env.AUTH_SECRET || 'kafeishi-local-dev-secret-2026';
+const REQUIRE_ADMIN_AUTH = process.env.REQUIRE_ADMIN_AUTH !== 'false';
+
+function signPayload(payloadB64) {
+  return crypto.createHmac('sha256', AUTH_SECRET).update(payloadB64).digest('base64url');
+}
+
+function issueAdminToken(username) {
+  const payload = Buffer.from(JSON.stringify({ sub: username, exp: Date.now() + 7 * 86400 * 1000 }), 'utf8').toString('base64url');
+  return `${payload}.${signPayload(payload)}`;
+}
+
+function verifyAdminToken(req) {
+  const authHeader = String(req.headers.authorization || '');
+  const m = authHeader.match(/^Bearer\s+(.+)$/i);
+  if (!m) return null;
+  const parts = m[1].trim().split('.');
+  if (parts.length !== 2) return null;
+  const [payloadB64, sig] = parts;
+  const expected = signPayload(payloadB64);
+  if (sig.length !== expected.length) return null;
+  if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'));
+    if (!parsed.exp || Date.now() > parsed.exp) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function requireAdmin(req, res) {
+  if (!REQUIRE_ADMIN_AUTH) return true;
+  const user = verifyAdminToken(req);
+  if (!user) {
+    sendJson(res, 401, { code: 401, message: '未授权或登录已过期，请重新登录后台' });
+    return false;
+  }
+  return true;
+}
 const ROOT_DIR = path.resolve(__dirname, '..');
 const DATA_DIR = path.join(__dirname, 'data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
@@ -262,39 +330,105 @@ const server = http.createServer(async (req, res) => {
 
   // API Routes
   if (pathname === '/api/health' && req.method === 'GET') {
-    return sendJson(res, 200, { code: 200, message: 'ok', brand: '咖飞狮 KAFEISHI', time: nowStr() });
+    return sendJson(res, 200, {
+      code: 200,
+      message: 'ok',
+      brand: '咖飞狮 KAFEISHI',
+      env: NODE_ENV,
+      wechatPayEnabled: getWechatPayConfig().enabled,
+      time: nowStr(),
+    });
   }
 
   if (pathname === '/api/auth/login' && req.method === 'POST') {
     const body = await parseBody(req);
-    if ((body.username === 'admin' && body.password === '123456') || body.quick) {
+    const allowQuick = NODE_ENV !== 'production' && body.quick === true;
+    if ((body.username === ADMIN_USERNAME && body.password === ADMIN_PASSWORD) || allowQuick) {
+      const token = issueAdminToken(ADMIN_USERNAME);
       return sendJson(res, 200, {
         code: 200,
-        data: { token: 'kafeishi-admin-token-2026', user: db.adminUser },
+        data: { token, user: { ...db.adminUser, username: ADMIN_USERNAME } },
       });
     }
-    return sendJson(res, 401, { code: 401, message: '账号或密码错误（默认 admin / 123456）' });
+    return sendJson(res, 401, { code: 401, message: '账号或密码错误' });
+  }
+
+  if (pathname === '/api/auth/me' && req.method === 'GET') {
+    if (!requireAdmin(req, res)) return;
+    return sendJson(res, 200, { code: 200, data: { user: { ...db.adminUser, username: ADMIN_USERNAME } } });
+  }
+
+  if (pathname === '/api/wx/login' && req.method === 'POST') {
+    const body = await parseBody(req);
+    const wxRes = await code2Session(String(body.code || ''));
+    if (wxRes.openid && db.member) {
+      db.member.openid = wxRes.openid;
+      saveDb();
+    }
+    return sendJson(res, 200, { code: 200, data: wxRes });
+  }
+
+  if (pathname === '/api/pay/config' && req.method === 'GET') {
+    return sendJson(res, 200, { code: 200, data: { wechatPayEnabled: getWechatPayConfig().enabled } });
+  }
+
+  if (pathname === '/api/pay/prepay' && req.method === 'POST') {
+    const body = await parseBody(req);
+    const result = await createJsapiPrepay({
+      orderNo: String(body.orderNo || `KFS${Date.now()}`),
+      amountYuan: Number(body.amountYuan || 0.01),
+      description: String(body.description || '咖飞狮咖啡点单'),
+      openid: String(body.openid || db.member?.openid || 'demo-openid-kafeishi'),
+    });
+    return sendJson(res, 200, { code: 200, data: result });
+  }
+
+  if (pathname === '/api/pay/notify' && req.method === 'POST') {
+    try {
+      const body = await parseBody(req);
+      const tx = decryptNotifyResource(body.resource);
+      const ord = db.orders.find((o) => o.orderNo === tx.out_trade_no);
+      if (ord && tx.trade_state === 'SUCCESS') {
+        ord.payStatus = 'paid';
+        ord.transactionId = tx.transaction_id;
+        saveDb();
+      }
+      return sendJson(res, 200, { code: 'SUCCESS', message: '成功' });
+    } catch (err) {
+      return sendJson(res, 400, { code: 'FAIL', message: err.message });
+    }
   }
 
   if (pathname === '/api/bootstrap' && req.method === 'GET') {
-    return sendJson(res, 200, { code: 200, data: db });
+    const { adminUser: _admin, ...publicDb } = db;
+    return sendJson(res, 200, { code: 200, data: publicDb });
   }
 
   if (pathname === '/api/sync' && req.method === 'POST') {
     const body = await parseBody(req);
-    const allowedKeys = [
-      'uiConfig', 'commissionConfig', 'banners', 'currentStoreId', 'stores', 'categories', 'goods', 'member', 'couponTemplates',
-      'userCoupons', 'orders', 'refunds', 'printers', 'printTickets', 'balanceLogs',
-      'pointLogs', 'commissionOrders', 'bookRecords', 'ingredients', 'purchases', 'staff',
+    const customerKeys = [
+      'currentStoreId', 'member', 'userCoupons', 'orders', 'refunds',
+      'printTickets', 'balanceLogs', 'pointLogs', 'commissionOrders', 'bookRecords',
     ];
-    allowedKeys.forEach((k) => {
+    const adminOnlyKeys = [
+      'uiConfig', 'commissionConfig', 'banners', 'stores', 'categories', 'goods',
+      'couponTemplates', 'printers', 'ingredients', 'purchases', 'staff',
+    ];
+    const isAdmin = Boolean(verifyAdminToken(req));
+    customerKeys.forEach((k) => {
       if (body[k] !== undefined) db[k] = body[k];
     });
+    if (isAdmin) {
+      adminOnlyKeys.forEach((k) => {
+        if (body[k] !== undefined) db[k] = body[k];
+      });
+    }
     saveDb();
     return sendJson(res, 200, { code: 200, message: 'synced' });
   }
 
   if (pathname === '/api/commission-config' && req.method === 'POST') {
+    if (!requireAdmin(req, res)) return;
     const body = await parseBody(req);
     db.commissionConfig = {
       ...(db.commissionConfig || {}),
@@ -308,6 +442,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname === '/api/upload' && req.method === 'POST') {
+    if (!requireAdmin(req, res)) return;
     const body = await parseBody(req);
     const dataUrl = String(body.dataUrl || '');
     const m = dataUrl.match(/^data:image\/([a-zA-Z0-9+]+);base64,(.+)$/);
@@ -322,6 +457,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname === '/api/ui-config' && req.method === 'POST') {
+    if (!requireAdmin(req, res)) return;
     const body = await parseBody(req);
     if (body.uiConfig) {
       db.uiConfig = { ...(db.uiConfig || {}), ...body.uiConfig };
@@ -337,6 +473,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname === '/api/categories' && req.method === 'POST') {
+    if (!requireAdmin(req, res)) return;
     const body = await parseBody(req);
     if (body.action === 'toggle') {
       const cat = db.categories.find((c) => c.id === Number(body.id));
@@ -367,6 +504,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname === '/api/orders' && req.method === 'GET') {
+    if (!requireAdmin(req, res)) return;
     return sendJson(res, 200, { code: 200, data: db.orders });
   }
 
@@ -433,6 +571,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname === '/api/orders/kds' && req.method === 'POST') {
+    if (!requireAdmin(req, res)) return;
     const { orderId, kdsStatus } = await parseBody(req);
     const o = db.orders.find((x) => x.id === orderId);
     if (!o) return sendJson(res, 404, { code: 404, message: '订单不存在' });
@@ -445,6 +584,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname === '/api/orders/verify' && req.method === 'POST') {
+    if (!requireAdmin(req, res)) return;
     const { code } = await parseBody(req);
     const clean = String(code || '').trim().toUpperCase();
     const o = db.orders.find((x) => x.verifyCode === clean || x.orderNo.toUpperCase() === clean || x.pickupCode.toUpperCase() === clean);
@@ -473,6 +613,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname === '/api/orders/reprint' && req.method === 'POST') {
+    if (!requireAdmin(req, res)) return;
     const { orderId } = await parseBody(req);
     const o = db.orders.find((x) => x.id === orderId);
     if (!o) return sendJson(res, 404, { code: 404, message: '订单不存在' });
@@ -483,6 +624,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname === '/api/refunds/audit' && req.method === 'POST') {
+    if (!requireAdmin(req, res)) return;
     const { refundId, approve } = await parseBody(req);
     const rf = db.refunds.find((r) => r.id === refundId);
     if (!rf) return sendJson(res, 404, { code: 404, message: '售后单不存在' });
@@ -504,6 +646,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname === '/api/goods' && req.method === 'POST') {
+    if (!requireAdmin(req, res)) return;
     const body = await parseBody(req);
     if (body.action === 'toggle') {
       const g = db.goods.find((x) => x.id === Number(body.id));
@@ -563,6 +706,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname === '/api/printers/action' && req.method === 'POST') {
+    if (!requireAdmin(req, res)) return;
     const { id, action } = await parseBody(req);
     const p = db.printers.find((x) => x.id === id);
     if (!p) return sendJson(res, 404, { code: 404, message: '打印机不存在' });
@@ -595,6 +739,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname === '/api/ingredients/purchase' && req.method === 'POST') {
+    if (!requireAdmin(req, res)) return;
     const { id, qty } = await parseBody(req);
     const ing = db.ingredients.find((x) => x.id === id);
     if (!ing) return sendJson(res, 404, { code: 404, message: '原料不存在' });
@@ -615,6 +760,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname === '/api/members/recharge' && req.method === 'POST') {
+    if (!requireAdmin(req, res)) return;
     const { amount, memberId } = await parseBody(req);
     const val = Number(amount || 100);
     db.member.balance = Number((db.member.balance + val).toFixed(2));
@@ -633,6 +779,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname === '/api/coupons' && req.method === 'POST') {
+    if (!requireAdmin(req, res)) return;
     const body = await parseBody(req);
     if (body.action === 'send') {
       const tpl = db.couponTemplates.find((t) => t.id === body.templateId);
@@ -675,6 +822,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname === '/api/staff' && req.method === 'POST') {
+    if (!requireAdmin(req, res)) return;
     const body = await parseBody(req);
     if (body.action === 'toggle') {
       const st = db.staff.find((s) => s.id === body.id);
@@ -694,6 +842,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname === '/api/bookings/action' && req.method === 'POST') {
+    if (!requireAdmin(req, res)) return;
     const { id, status } = await parseBody(req);
     const bk = db.bookRecords.find((b) => b.id === id);
     if (bk) bk.status = status;
@@ -702,6 +851,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname === '/api/reset' && req.method === 'POST') {
+    if (!requireAdmin(req, res)) return;
     db = createSeedDb();
     saveDb();
     return sendJson(res, 200, { code: 200, data: db });

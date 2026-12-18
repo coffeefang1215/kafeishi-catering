@@ -2,6 +2,7 @@
 import { View, Text, Image, Input, Switch } from '@tarojs/components';
 import Taro from '@tarojs/taro';
 import ReceiptModal from '@/components/ReceiptModal';
+import { APP_CONFIG } from '@/config';
 import { useCateringStore } from '@/store/useCateringStore';
 import type { OrderMode, PayMethod, PrintTicket } from '@/types';
 import styles from '@/styles/subpage.module.scss';
@@ -77,7 +78,7 @@ export default function CartCheckoutPage() {
 
   const finalPay = Math.max(0.01, Number((goodsAmount + deliveryFee - couponDiscount - memberDiscount - pointsDiscount).toFixed(2)));
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (orderMode === 'delivery' && !defaultAddr) {
       Taro.showToast({ title: '请先新增收货地址', icon: 'none' });
       return;
@@ -85,6 +86,46 @@ export default function CartCheckoutPage() {
     if (hasBookingRequired && !finalBookingTime) {
       Taro.showToast({ title: '含需预约商品，请先选择预约时段', icon: 'none' });
       return;
+    }
+    if (payMethod === 'wxpay' && APP_CONFIG.apiUrl) {
+      try {
+        const prepay = await Taro.request<{
+          code: number;
+          data?: {
+            configured?: boolean;
+            ok?: boolean;
+            message?: string;
+            paymentParams?: { timeStamp: string; nonceStr: string; package: string; signType: 'RSA'; paySign: string };
+          };
+        }>({
+          url: `${APP_CONFIG.apiUrl}/api/pay/prepay`,
+          method: 'POST',
+          data: {
+            orderNo: `KFS${Date.now()}`,
+            amountYuan: finalPay,
+            description: `咖飞狮点单(${cart.length}件)`,
+            openid: Taro.getStorageSync('kfs_wx_openid') || undefined,
+          },
+          timeout: 4000,
+        });
+        const pData = prepay.data?.data;
+        if (pData?.configured) {
+          if (!pData.ok || !pData.paymentParams) {
+            Taro.showToast({ title: pData?.message || '拉起微信支付失败', icon: 'none' });
+            return;
+          }
+          try {
+            await Taro.requestPayment(pData.paymentParams);
+          } catch {
+            Taro.showToast({ title: '已取消微信支付', icon: 'none' });
+            return;
+          }
+        } else if (pData) {
+          Taro.showToast({ title: '未配商户号，按到店核销体验下单', icon: 'none' });
+        }
+      } catch {
+        // 离线或体验模式降级到店核销下单
+      }
     }
     const res = createOrder({
       mode: orderMode,
@@ -305,7 +346,7 @@ export default function CartCheckoutPage() {
             className={payMethod === 'wxpay' ? styles.btnPrimary : styles.btnGhost}
             onClick={() => setPayMethod('wxpay')}
           >
-            微信支付
+            微信支付 / 到店核销
           </View>
         </View>
         <View className={styles.divider} />

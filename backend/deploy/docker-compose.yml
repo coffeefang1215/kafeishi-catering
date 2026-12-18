@@ -1,0 +1,27 @@
+services:
+  kafeishi-backend:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: kafeishi-backend
+    restart: always
+    env_file:
+      - ../server/.env
+    volumes:
+      - ../server/data:/app/server/data
+      - ../server/uploads:/app/server/uploads
+    expose:
+      - "3880"
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: kafeishi-nginx
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+    depends_on:
+      - kafeishi-backend

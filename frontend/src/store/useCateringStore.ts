@@ -337,6 +337,7 @@ export interface CateringState extends PersistedData {
   riderGrabOrder: (orderId: string) => void;
   riderPickupOrder: (orderId: string) => void;
   riderCompleteOrder: (orderId: string) => void;
+  wxLogin: () => Promise<string | null>;
   syncFromServer: () => Promise<void>;
   resetDemoData: () => void;
 }
@@ -1177,6 +1178,27 @@ export const useCateringStore = create<CateringState>((set, get) => {
           o.id === orderId ? { ...o, riderStatus: 'done', status: 'completed', kdsStatus: 'served' } : o,
         ),
       });
+    },
+
+    wxLogin: async () => {
+      if (!APP_CONFIG.apiUrl) return null;
+      try {
+        const loginRes = await Taro.login();
+        if (!loginRes?.code) return null;
+        const res = await Taro.request<{ code: number; data?: { openid?: string } }>({
+          url: `${APP_CONFIG.apiUrl}/api/wx/login`,
+          method: 'POST',
+          data: { code: loginRes.code },
+          timeout: 3000,
+        });
+        const openid = res.data?.data?.openid || null;
+        if (openid) {
+          Taro.setStorageSync('kfs_wx_openid', openid);
+        }
+        return openid;
+      } catch {
+        return null;
+      }
     },
 
     syncFromServer: async () => {

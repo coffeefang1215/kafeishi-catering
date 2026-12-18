@@ -1,8 +1,8 @@
 {
-    "version":  "1.0.0",
+    "version":  "1.1.0",
     "name":  "kafeishi-catering-backend",
     "main":  "server/index.js",
-    "description":  "咖飞狮 KAFEISHI 餐饮管理系统后端服务与商家管理端",
+    "description":  "咖飞狮 KAFEISHI 餐饮管理系统生产级后端与管理端",
     "scripts":  {
                     "start":  "node server/index.js"
                 },

@@ -67,6 +67,22 @@ function resUrl(u) {
   return u;
 }
 
+function getAdminToken() {
+  return localStorage.getItem('kfs_admin_token') || '';
+}
+
+function setAdminToken(token) {
+  if (token) localStorage.setItem('kfs_admin_token', token);
+  else localStorage.removeItem('kfs_admin_token');
+}
+
+function handleUnauthorized(msg) {
+  setAdminToken('');
+  document.getElementById('app-shell')?.classList.add('hidden');
+  document.getElementById('login-screen')?.classList.remove('hidden');
+  toast(msg || '登录状态已过期，请重新登录');
+}
+
 function toast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg;
@@ -76,13 +92,20 @@ function toast(msg) {
 
 async function api(path, method = 'GET', body) {
   const url = `${getServerBase()}${path}`;
+  const token = getAdminToken();
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers.Authorization = `Bearer ${token}`;
   try {
     const res = await fetch(url, {
       method,
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: body ? JSON.stringify(body) : undefined,
     });
-    return await res.json();
+    const data = await res.json();
+    if (res.status === 401 && path !== '/api/auth/login') {
+      handleUnauthorized(data?.message);
+    }
+    return data;
   } catch (err) {
     toast('无法连接后台服务，请检查服务器地址或同一 WiFi');
     return { code: 500, message: err?.message || '网络连接失败' };
@@ -1656,12 +1679,25 @@ document.getElementById('login-btn').onclick = async () => {
   const username = document.getElementById('login-user').value.trim();
   const password = document.getElementById('login-pass').value.trim();
   const r = await api('/api/auth/login', 'POST', { username, password });
-  if (r.code !== 200) return toast(r.message || '登录失败');
+  if (r.code !== 200 || !r.data?.token) return toast(r.message || '登录失败');
+  setAdminToken(r.data.token);
   document.getElementById('login-screen').classList.add('hidden');
   document.getElementById('app-shell').classList.remove('hidden');
   renderNav();
   await loadState(true);
 };
+
+async function tryRestoreSession() {
+  if (!getAdminToken()) return;
+  const r = await api('/api/auth/me', 'GET');
+  if (r.code === 200) {
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('app-shell').classList.remove('hidden');
+    renderNav();
+    await loadState(true);
+  }
+}
+tryRestoreSession();
 
 async function testServerConnection(targetUrl) {
   const base = (targetUrl || getServerBase() || location.origin).replace(/\/+$/, '');
@@ -1715,6 +1751,7 @@ document.getElementById('reset-btn').onclick = async () => {
   loadState(true);
 };
 document.getElementById('logout-btn').onclick = () => {
+  setAdminToken('');
   document.getElementById('app-shell').classList.add('hidden');
   document.getElementById('login-screen').classList.remove('hidden');
 };

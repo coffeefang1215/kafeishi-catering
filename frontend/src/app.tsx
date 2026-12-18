@@ -4,7 +4,9 @@ import './app.scss';
 
 function App({ children }: PropsWithChildren) {
   useEffect(() => {
-    useCateringStore.getState().syncFromServer();
+    const store = useCateringStore.getState();
+    store.syncFromServer();
+    store.wxLogin();
   }, []);
 
   return children;
